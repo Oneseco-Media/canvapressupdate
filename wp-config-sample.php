@@ -85,6 +85,22 @@ define( 'WP_DEBUG', false );
 
 
 
+/* Cloudflare Integration Settings */
+define('CLOUDFLARE_INTEGRATION', true);
+define('REPLIT_AUTH_ENABLED', true);
+
+/* Trust Cloudflare headers for real IP detection */
+if (isset($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+    $_SERVER['REMOTE_ADDR'] = $_SERVER['HTTP_CF_CONNECTING_IP'];
+}
+
+/* Replit Auth Headers */
+if (!empty($_SERVER['HTTP_X_REPLIT_USER_ID'])) {
+    define('REPLIT_USER_ID', $_SERVER['HTTP_X_REPLIT_USER_ID']);
+    define('REPLIT_USER_NAME', $_SERVER['HTTP_X_REPLIT_USER_NAME']);
+    define('REPLIT_USER_ROLES', $_SERVER['HTTP_X_REPLIT_USER_ROLES'] ?? '');
+}
+
 /* That's all, stop editing! Happy publishing. */
 
 /** Absolute path to the WordPress directory. */
