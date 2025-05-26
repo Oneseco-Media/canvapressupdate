@@ -1,0 +1,75 @@
+;;
+;; Domain:     oneseco.com.
+;; Exported:   2025-02-02 04:45:27
+;;
+;; This file is intended for use for informational and archival
+;; purposes ONLY and MUST be edited before use on a production
+;; DNS server.  In particular, you must:
+;;   -- update the SOA record with the correct authoritative name server
+;;   -- update the SOA record with the contact e-mail address information
+;;   -- update the NS record(s) with the authoritative name servers for this domain.
+;;
+;; For further information, please consult the BIND documentation
+;; located on the following website:
+;;
+;; http://www.isc.org/
+;;
+;; And RFC 1035:
+;;
+;; http://www.ietf.org/rfc/rfc1035.txt
+;;
+;; Please note that we do NOT offer technical support for any use
+;; of this zone data, the BIND name server, or any other third-party
+;; DNS software.
+;;
+;; Use at your own risk.
+;; SOA Record
+oneseco.com	3600	IN	SOA	algin.ns.cloudflare.com. dns.cloudflare.com. 2049013812 10000 2400 604800 3600
+
+;; NS Records
+oneseco.com.	86400	IN	NS	algin.ns.cloudflare.com.
+oneseco.com.	86400	IN	NS	celine.ns.cloudflare.com.
+
+;; CNAME Records
+atlassian-1a35c0._domainkey.oneseco.com.	1	IN	CNAME	atlassian-1a35c0.dkim.atlassian.net. ; cf_tags=cf-proxied:true
+atlassian-4d9b6c._domainkey.oneseco.com.	1	IN	CNAME	atlassian-4d9b6c.dkim.atlassian.net. ; cf_tags=cf-proxied:true
+atlassian-bounces.oneseco.com.	1	IN	CNAME	bounces.mail-us.atlassian.net. ; cf_tags=cf-proxied:true
+bucket.oneseco.com.	1	IN	CNAME	public.r2.dev. ; cf_tags=cf-proxied:true
+craft.oneseco.com.	1	IN	CNAME	craft-hosting.do. ; cf_tags=cf-proxied:true
+drive.oneseco.com.	1	IN	CNAME	ghs.googlehosted.com. ; google workspace drive.oneseco.com cf_tags=cf-proxied:true
+groups.oneseco.com.	1	IN	CNAME	ghs.googlehosted.com. ; google workspace groups.oneseco.com cf_tags=cf-proxied:true
+pages.oneseco.com.	1	IN	CNAME	sites-6ms.pages.dev. ; cf_tags=cf-proxied:true
+sites.oneseco.com.	1	IN	CNAME	ghs.googlehosted.com. ; google workspace sites.oneseco.com cf_tags=cf-proxied:true
+taskade.oneseco.com.	1	IN	CNAME	public.r2.dev. ; cf_tags=cf-proxied:true
+
+;; MX Records
+dev.oneseco.com.	1	IN	MX	6 route3.mx.cloudflare.net.
+dev.oneseco.com.	1	IN	MX	32 route2.mx.cloudflare.net.
+dev.oneseco.com.	1	IN	MX	66 route1.mx.cloudflare.net.
+gmail.oneseco.com.	1	IN	MX	6 route3.mx.cloudflare.net.
+gmail.oneseco.com.	1	IN	MX	32 route2.mx.cloudflare.net.
+gmail.oneseco.com.	1	IN	MX	66 route1.mx.cloudflare.net.
+mail.oneseco.com.	1	IN	MX	6 route3.mx.cloudflare.net.
+mail.oneseco.com.	1	IN	MX	32 route2.mx.cloudflare.net.
+mail.oneseco.com.	1	IN	MX	66 route1.mx.cloudflare.net.
+oneseco.com.	1	IN	MX	6 route3.mx.cloudflare.net.
+oneseco.com.	1	IN	MX	32 route2.mx.cloudflare.net.
+oneseco.com.	1	IN	MX	66 route1.mx.cloudflare.net.
+workspace.oneseco.com.	1	IN	MX	6 route3.mx.cloudflare.net.
+workspace.oneseco.com.	1	IN	MX	32 route2.mx.cloudflare.net.
+workspace.oneseco.com.	1	IN	MX	66 route1.mx.cloudflare.net.
+
+;; TXT Records
+cf2024-1._domainkey.oneseco.com.	1	IN	TXT	"v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAiweykoi+o48IOGuP7GR3X0MOExCUDY/BCRHoWBnh3rChl7WhdyCxW3jgq1daEjPPqoi7sJvdg5hEQVsgVRQP4DcnQDVjGMbASQtrY4WmB1VebF+RPJB2ECPsEDTpeiI5ZyUAwJaVX7r6bznU67g7LvFq35yIo4sdlmtZGV+i0H4cpYH9+3JJ78k" "m4KXwaf9xUJCWF6nxeD+qG6Fyruw1Qlbds2r85U9dkNDVAS3gioCvELryh1TxKGiVTkg4wqHTyHfWsp7KD3WQHYJn0RyfJJu6YEmL77zonn7p2SRMvTMP3ZEXibnC9gz3nnhR6wcYL8Q7zXypKTMD58bTixDSJwIDAQAB"
+craft.oneseco.com.	1	IN	TXT	"google-site-verification=ZjYO8fZ-EA1NrTETQLRWH98IeDxK09kF-uo4pW92Yp8"
+dev.oneseco.com.	1	IN	TXT	"v=spf1 include:_spf.mx.cloudflare.net ~all"
+_dmarc.oneseco.com.	1	IN	TXT	"v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;"
+_dmarc.oneseco.com.	1	IN	TXT	"v=DMARC1;  p=none; rua=mailto:95a6e6ad8c854af3b372b19a8f58dd70@dmarc-reports.cloudflare.net"
+*._domainkey.oneseco.com.	1	IN	TXT	"v=DKIM1; p="
+gmail.oneseco.com.	1	IN	TXT	"v=spf1 include:_spf.mx.cloudflare.net ~all"
+mail.oneseco.com.	1	IN	TXT	"v=spf1 include:_spf.mx.cloudflare.net ~all"
+oneseco.com.	1	IN	TXT	"v=spf1 include:_spf.mx.cloudflare.net ~all"
+oneseco.com.	1	IN	TXT	"atlassian-sending-domain-verification=d9006d38-19e2-4be6-a4c2-95ede74ded9b"
+oneseco.com.	3600	IN	TXT	"google-site-verification=VDWpZQqFXaaZMWfEQKmV8LJa_jLgtfdunSOhOnyRmX0"
+workspace.oneseco.com.	1	IN	TXT	"v=spf1 include:_spf.mx.cloudflare.net ~all"
+workspace.oneseco.com.	1	IN	TXT	"google-site-verification=bHFW5o7dOB5rX31R2pVv80UHO7TySZMm0wmdzIChIC0" ; This is to verify workspace.oneseco.com with Google Workspace
