@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Plugin Name: Cloudflare Replit Integration
@@ -13,7 +12,7 @@ if (!defined('ABSPATH')) {
 }
 
 class CloudflareReplitIntegration {
-    
+
     public function __construct() {
         add_action('init', array($this, 'init'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
@@ -21,15 +20,15 @@ class CloudflareReplitIntegration {
         add_action('template_redirect', array($this, 'handle_replit_auth'));
         add_action('wp_footer', array($this, 'add_replit_auth_script'));
     }
-    
+
     public function init() {
         // Initialize Cloudflare settings
         $this->setup_cloudflare();
-        
+
         // Handle Replit Auth
         $this->setup_replit_auth();
     }
-    
+
     public function setup_cloudflare() {
         // Add Cloudflare security headers
         if (!headers_sent()) {
@@ -39,12 +38,12 @@ class CloudflareReplitIntegration {
             header('Referrer-Policy: strict-origin-when-cross-origin');
         }
     }
-    
+
     public function add_cloudflare_headers() {
         echo '<meta name="cf-settings" content="security-level=medium">' . "\n";
         echo '<meta name="cf-cache" content="cache-level=aggressive">' . "\n";
     }
-    
+
     public function setup_replit_auth() {
         // Check if user is authenticated via Replit headers
         if ($this->is_replit_authenticated()) {
@@ -52,12 +51,12 @@ class CloudflareReplitIntegration {
             $this->create_or_update_wp_user($user_data);
         }
     }
-    
+
     public function is_replit_authenticated() {
         return !empty($_SERVER['HTTP_X_REPLIT_USER_ID']) && 
                !empty($_SERVER['HTTP_X_REPLIT_USER_NAME']);
     }
-    
+
     public function get_replit_user_data() {
         return array(
             'user_id' => sanitize_text_field($_SERVER['HTTP_X_REPLIT_USER_ID'] ?? ''),
@@ -65,17 +64,17 @@ class CloudflareReplitIntegration {
             'roles' => sanitize_text_field($_SERVER['HTTP_X_REPLIT_USER_ROLES'] ?? '')
         );
     }
-    
+
     public function create_or_update_wp_user($user_data) {
         if (empty($user_data['user_id']) || empty($user_data['username'])) {
             return false;
         }
-        
+
         $user_login = 'replit_' . $user_data['user_id'];
         $user_email = $user_data['username'] . '@replit.user';
-        
+
         $user = get_user_by('login', $user_login);
-        
+
         if (!$user) {
             // Create new user
             $user_id = wp_create_user($user_login, wp_generate_password(), $user_email);
@@ -83,19 +82,19 @@ class CloudflareReplitIntegration {
                 update_user_meta($user_id, 'replit_user_id', $user_data['user_id']);
                 update_user_meta($user_id, 'replit_username', $user_data['username']);
                 update_user_meta($user_id, 'display_name', $user_data['username']);
-                
+
                 $user = get_user_by('id', $user_id);
             }
         }
-        
+
         if ($user && !is_user_logged_in()) {
             wp_set_current_user($user->ID);
             wp_set_auth_cookie($user->ID);
         }
-        
+
         return $user;
     }
-    
+
     public function handle_replit_auth() {
         // Handle logout
         if (isset($_GET['replit_logout'])) {
@@ -104,10 +103,10 @@ class CloudflareReplitIntegration {
             exit;
         }
     }
-    
+
     public function enqueue_scripts() {
         wp_enqueue_script('cloudflare-replit-auth', plugin_dir_url(__FILE__) . 'assets/auth.js', array('jquery'), '1.0', true);
-        
+
         // Pass data to JavaScript
         wp_localize_script('cloudflare-replit-auth', 'crAuth', array(
             'ajaxurl' => admin_url('admin-ajax.php'),
@@ -116,7 +115,7 @@ class CloudflareReplitIntegration {
             'user_data' => $this->is_replit_authenticated() ? $this->get_replit_user_data() : null
         ));
     }
-    
+
     public function add_replit_auth_script() {
         if (!$this->is_replit_authenticated()) {
             echo '<div id="replit-auth-container">';
@@ -176,7 +175,7 @@ function cr_integration_settings_page() {
             </table>
             <?php submit_button(); ?>
         </form>
-        
+
         <h2>Current Status</h2>
         <table class="widefat">
             <tr>
