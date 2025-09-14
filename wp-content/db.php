@@ -9,51 +9,51 @@
 /**
  * Load the "SQLITE_DRIVER_VERSION" constant.
  */
-require_once dirname( __DIR__, 2 ) . '/version.php';
+require_once __DIR__ . '/plugins/sqlite-database-integration/version.php';
 
 // Require the constants file.
-require_once dirname( __DIR__, 2 ) . '/constants.php';
+require_once __DIR__ . '/plugins/sqlite-database-integration/constants.php';
 
 // Bail early if DB_ENGINE is not defined as sqlite.
 if ( ! defined( 'DB_ENGINE' ) || 'sqlite' !== DB_ENGINE ) {
-	return;
+        return;
 }
 
 if ( ! extension_loaded( 'pdo' ) ) {
-	wp_die(
-		new WP_Error(
-			'pdo_not_loaded',
-			sprintf(
-				'<h1>%1$s</h1><p>%2$s</p>',
-				'PHP PDO Extension is not loaded',
-				'Your PHP installation appears to be missing the PDO extension which is required for this version of WordPress and the type of database you have specified.'
-			)
-		),
-		'PHP PDO Extension is not loaded.'
-	);
+        wp_die(
+                new WP_Error(
+                        'pdo_not_loaded',
+                        sprintf(
+                                '<h1>%1$s</h1><p>%2$s</p>',
+                                'PHP PDO Extension is not loaded',
+                                'Your PHP installation appears to be missing the PDO extension which is required for this version of WordPress and the type of database you have specified.'
+                        )
+                ),
+                'PHP PDO Extension is not loaded.'
+        );
 }
 
 if ( ! extension_loaded( 'pdo_sqlite' ) ) {
-	wp_die(
-		new WP_Error(
-			'pdo_driver_not_loaded',
-			sprintf(
-				'<h1>%1$s</h1><p>%2$s</p>',
-				'PDO Driver for SQLite is missing',
-				'Your PHP installation appears not to have the right PDO drivers loaded. These are required for this version of WordPress and the type of database you have specified.'
-			)
-		),
-		'PDO Driver for SQLite is missing.'
-	);
+        wp_die(
+                new WP_Error(
+                        'pdo_driver_not_loaded',
+                        sprintf(
+                                '<h1>%1$s</h1><p>%2$s</p>',
+                                'PDO Driver for SQLite is missing',
+                                'Your PHP installation appears not to have the right PDO drivers loaded. These are required for this version of WordPress and the type of database you have specified.'
+                        )
+                ),
+                'PDO Driver for SQLite is missing.'
+        );
 }
 
-require_once __DIR__ . '/class-wp-sqlite-lexer.php';
-require_once __DIR__ . '/class-wp-sqlite-query-rewriter.php';
-require_once __DIR__ . '/class-wp-sqlite-translator.php';
-require_once __DIR__ . '/class-wp-sqlite-token.php';
-require_once __DIR__ . '/class-wp-sqlite-pdo-user-defined-functions.php';
-require_once __DIR__ . '/class-wp-sqlite-db.php';
-require_once __DIR__ . '/install-functions.php';
+require_once __DIR__ . '/plugins/sqlite-database-integration/wp-includes/sqlite/class-wp-sqlite-lexer.php';
+require_once __DIR__ . '/plugins/sqlite-database-integration/wp-includes/sqlite/class-wp-sqlite-query-rewriter.php';
+require_once __DIR__ . '/plugins/sqlite-database-integration/wp-includes/sqlite/class-wp-sqlite-translator.php';
+require_once __DIR__ . '/plugins/sqlite-database-integration/wp-includes/sqlite/class-wp-sqlite-token.php';
+require_once __DIR__ . '/plugins/sqlite-database-integration/wp-includes/sqlite/class-wp-sqlite-pdo-user-defined-functions.php';
+require_once __DIR__ . '/plugins/sqlite-database-integration/wp-includes/sqlite/class-wp-sqlite-db.php';
+require_once __DIR__ . '/plugins/sqlite-database-integration/wp-includes/sqlite/install-functions.php';
 
 /**
  * The DB_NAME constant is required by the new SQLite driver.
@@ -65,9 +65,9 @@ require_once __DIR__ . '/install-functions.php';
  * TODO: For version 3.0, enforce the DB_NAME constant and remove the fallback.
  */
 if ( defined( 'DB_NAME' ) && '' !== DB_NAME ) {
-	$db_name = DB_NAME;
+        $db_name = DB_NAME;
 } else {
-	$db_name = apply_filters( 'wp_sqlite_default_db_name', 'database_name_here' );
+        $db_name = apply_filters( 'wp_sqlite_default_db_name', 'database_name_here' );
 }
 
 /*
@@ -78,11 +78,11 @@ if ( defined( 'DB_NAME' ) && '' !== DB_NAME ) {
  */
 $crosscheck_tests_file_path = dirname( __DIR__, 2 ) . '/tests/class-wp-sqlite-crosscheck-db.php';
 if ( defined( 'SQLITE_DEBUG_CROSSCHECK' ) && SQLITE_DEBUG_CROSSCHECK && file_exists( $crosscheck_tests_file_path ) ) {
-	require_once $crosscheck_tests_file_path;
-	$GLOBALS['wpdb'] = new WP_SQLite_Crosscheck_DB( $db_name );
+        require_once $crosscheck_tests_file_path;
+        $GLOBALS['wpdb'] = new WP_SQLite_Crosscheck_DB( $db_name );
 } else {
-	$GLOBALS['wpdb'] = new WP_SQLite_DB( $db_name );
+        $GLOBALS['wpdb'] = new WP_SQLite_DB( $db_name );
 
-	// Boot the Query Monitor plugin if it is active.
-	require_once dirname( __DIR__, 2 ) . '/integrations/query-monitor/boot.php';
+        // Boot the Query Monitor plugin if it is active.
+        require_once __DIR__ . '/plugins/sqlite-database-integration/integrations/query-monitor/boot.php';
 }
