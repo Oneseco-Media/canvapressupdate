@@ -1,6 +1,7 @@
 run = "php -S 0.0.0.0:8000 -t ."
 
 entrypoint = "index.php"
+modules = ["mysql"]
 
 [[ports]]
 localPort = 5000
@@ -9,6 +10,10 @@ externalPort = 5000
 [[ports]]
 localPort = 8000
 externalPort = 80
+
+[[ports]]
+localPort = 43017
+externalPort = 3000
 
 [objectStorage]
 defaultBucketID = "replit-objstore-c5b5c851-ee59-47b0-b910-2f52d157d741"
