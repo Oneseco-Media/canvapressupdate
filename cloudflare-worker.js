@@ -42,6 +42,32 @@ async function handleRequest(request) {
     return newResponse
   }
   
+  // Handle Canva integration requests
+  if (url.pathname.includes('canva_access=1') || url.pathname.includes('canva_webhook')) {
+    // Allow iframe embedding for Canva integration
+    const canvaSecurityHeaders = {
+      ...securityHeaders,
+      'X-Frame-Options': 'ALLOWALL',
+      'Content-Security-Policy': 'frame-ancestors *; default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https: data:;'
+    }
+    
+    const response = await fetch(request)
+    
+    const newResponse = new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: {
+        ...response.headers,
+        ...canvaSecurityHeaders,
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+      }
+    })
+    
+    return newResponse
+  }
+  
   // Handle WordPress requests
   const response = await fetch(request)
   
