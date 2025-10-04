@@ -11,10 +11,6 @@ externalPort = 5000
 localPort = 8000
 externalPort = 80
 
-[[ports]]
-localPort = 43017
-externalPort = 3000
-
 [objectStorage]
 defaultBucketID = "replit-objstore-c5b5c851-ee59-47b0-b910-2f52d157d741"
 
