@@ -1,54 +1,72 @@
-
 # Canva Integration for WordPress
 
-A comprehensive WordPress plugin that integrates Canva's design tools directly into your WordPress site, optimized for Cloudflare infrastructure and featuring Replit authentication support.
+A comprehensive WordPress plugin that integrates Canva's design tools directly into your WordPress site, optimized for Replit hosting with SQLite database and optional Cloudflare infrastructure.
+
+## Current Status
+
+**WordPress is running** on Replit with:
+- PHP 8.2 development server on port 5000
+- SQLite database (no MySQL required)
+- All plugins installed and ready to activate
 
 ## Features
 
 - **Full Canva Editor Integration** - Embed Canva's powerful design tools directly in WordPress
 - **Multiple Design Types** - Support for presentations, posters, social media graphics, logos, business cards, and flyers
 - **User Design Management** - Save, load, and manage designs within WordPress
-- **Cloudflare Optimization** - Leverages Cloudflare Workers for enhanced performance and security
-- **Replit Authentication** - Seamless integration with Replit auth system
+- **SQLite Database** - Lightweight database, no MySQL server required
+- **Cloudflare Optimization** - Optional Cloudflare Workers for enhanced performance and security
+- **Replit Ready** - Configured for Replit hosting environment
 - **Responsive Design** - Mobile-friendly interface that works across all devices
 - **WordPress Integration** - Native WordPress admin interface and shortcode support
 
-## Quick Start
+## Quick Start (Replit)
 
-1. **Configure Canva API**
+1. **Log into WordPress Admin**
+   - Visit `/wp-admin/` and log in
+   - Activate the "Canva Integration" plugin from Plugins menu
+
+2. **Configure Canva API**
    - Go to [Canva Developer Portal](https://developers.canva.com/)
    - Create a new app and obtain your API key
    - Navigate to WordPress Admin → Settings → Canva Settings
    - Enter your API key and team ID (optional)
 
-2. **Use the Editor**
+3. **Flush Permalinks**
+   - Go to Settings → Permalinks
+   - Click "Save Changes" to enable custom routes
+
+4. **Use the Editor**
    - Add `[canva_editor]` shortcode to any page or post
    - Or visit `/canva-editor/` for the full studio experience
 
-3. **Configure Cloudflare**
-   - Deploy the included Cloudflare Worker script
-   - Update your domain DNS settings as needed
-
 ## Installation
+
+### Replit Setup (Current Environment)
+
+This project is pre-configured for Replit:
+- PHP 8.2 with SQLite extensions installed
+- WordPress configured with SQLite database integration
+- All plugins in place, just need activation
 
 ### Prerequisites
 
-- WordPress 5.0 or higher
-- PHP 7.4 or higher
-- Canva Developer Account
-- Cloudflare Account (optional but recommended)
+- WordPress 5.9+ (included)
+- PHP 8.0+ (PHP 8.2 installed)
+- Canva Developer Account (for API key)
+- Cloudflare Account (optional)
 
 ### Plugin Installation
 
-1. Upload the `canva-integration` folder to `/wp-content/plugins/`
-2. Activate the plugin through the WordPress admin
-3. Configure your Canva API key in Settings → Canva Settings
+The Canva Integration plugin is already installed at:
+```
+wp-content/plugins/canva-integration/
+```
 
-### Cloudflare Worker Setup
-
-1. Copy the `cloudflare-worker.js` script to your Cloudflare Workers
-2. Configure the worker routes to handle `/canva-api/*` requests
-3. Set up environment variables for enhanced security
+To activate:
+1. Log into WordPress admin at `/wp-admin/`
+2. Go to Plugins → Installed Plugins
+3. Click "Activate" on Canva Integration
 
 ## Configuration
 
@@ -188,6 +206,12 @@ For support and questions:
 This plugin is licensed under GPL v2 or later.
 
 ## Changelog
+
+### Version 1.1 (January 2026)
+- Added SQLite database support for Replit hosting
+- Fixed SSL configuration for development environment
+- Updated PHP compatibility to 8.2
+- Improved documentation for Replit setup
 
 ### Version 1.0
 - Initial release

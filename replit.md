@@ -97,6 +97,29 @@ cloudflare-worker.js          # Cloudflare Worker script
 
 ## Recent Changes
 
+- 2026-01-05: Updated documentation (README.md, INSTALLATION.md) for Replit/SQLite setup
 - 2026-01-05: Fixed FORCE_SSL_ADMIN setting for development environment
 - 2026-01-05: Set up SQLite database integration plugin
 - 2026-01-05: Configured PHP 8.2 environment and workflow
+- 2026-01-05: Fixed cloudflare-config.php whitespace issue causing header warnings
+
+## Development Notes
+
+### Running Locally
+The WordPress server runs on port 5000 using PHP's built-in development server:
+```
+php -S 0.0.0.0:5000 -t .
+```
+
+### Database Location
+SQLite database file: `wp-content/database/.ht.sqlite`
+
+### Admin Access
+- Login page: `/wp-login.php`
+- Admin dashboard: `/wp-admin/`
+
+### Activating Plugins
+After logging into WordPress admin:
+1. Go to Plugins menu
+2. Activate "Canva Integration"
+3. Go to Settings > Permalinks and click Save to flush rewrite rules
