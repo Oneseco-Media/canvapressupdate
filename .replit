@@ -1,3 +1,38 @@
 run = "php -S 0.0.0.0:8000 -t ."
 
 entrypoint = "index.php"
+
+[agent]
+expertMode = true
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "WordPress"
+
+[[workflows.workflow]]
+name = "WordPress"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "php -S 0.0.0.0:5000 -t ."
+waitForPort = 5000
+
+[workflows.workflow.metadata]
+outputType = "webview"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[nix]
+channel = "stable-25_05"
+packages = ["php82", "php82Extensions.sqlite3", "php82Extensions.pdo_sqlite"]
