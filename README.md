@@ -1,154 +1,198 @@
 
-# WordPress Canva Integration with Cloudflare & Replit Auth
+# Canva Integration for WordPress
 
-A comprehensive WordPress setup with Canva design platform integration, enhanced with Cloudflare security and Replit authentication.
+A comprehensive WordPress plugin that integrates Canva's design tools directly into your WordPress site, optimized for Cloudflare infrastructure and featuring Replit authentication support.
 
 ## Features
 
-- **WordPress Core**: Full WordPress installation with admin panel
-- **Canva Integration**: Direct integration with Canva design platform
-  - Import WordPress content into Canva designs
-  - Export Canva designs back to WordPress
-  - Seamless iframe embedding for Canva access
-  - Bridge API for real-time communication
-- **Cloudflare Integration**: Enhanced security and performance
-  - Rate limiting for admin areas
-  - Static asset caching
-  - Security headers
-  - Iframe policies for Canva integration
-- **Replit Authentication**: Seamless auth integration
-  - User session management
-  - Secure token handling
-- **Design Management**: Built-in design storage and retrieval system
+- **Full Canva Editor Integration** - Embed Canva's powerful design tools directly in WordPress
+- **Multiple Design Types** - Support for presentations, posters, social media graphics, logos, business cards, and flyers
+- **User Design Management** - Save, load, and manage designs within WordPress
+- **Cloudflare Optimization** - Leverages Cloudflare Workers for enhanced performance and security
+- **Replit Authentication** - Seamless integration with Replit auth system
+- **Responsive Design** - Mobile-friendly interface that works across all devices
+- **WordPress Integration** - Native WordPress admin interface and shortcode support
 
 ## Quick Start
 
-1. **Access WordPress Admin**:
-   ```
-   https://your-repl-url/wp-admin/
-   ```
+1. **Configure Canva API**
+   - Go to [Canva Developer Portal](https://developers.canva.com/)
+   - Create a new app and obtain your API key
+   - Navigate to WordPress Admin → Settings → Canva Settings
+   - Enter your API key and team ID (optional)
 
-2. **Configure Database**: Visit setup page if not already configured:
-   ```
-   https://your-repl-url/wp-admin/setup-config.php
-   ```
+2. **Use the Editor**
+   - Add `[canva_editor]` shortcode to any page or post
+   - Or visit `/canva-editor/` for the full studio experience
 
-3. **Access Canva Integration**:
-   - Navigate to "Canva Designer" in WordPress admin
-   - Use the "Access from Canva" page for iframe URLs
+3. **Configure Cloudflare**
+   - Deploy the included Cloudflare Worker script
+   - Update your domain DNS settings as needed
 
-## Canva Integration Usage
+## Installation
 
-### From WordPress Admin
-1. Go to **Canva Designer** in the admin menu
-2. Create new designs using the built-in editor
-3. Import existing Canva designs
-4. Manage your design library
+### Prerequisites
 
-### From Canva Platform
-1. Get access URLs from **Canva Integration > Access from Canva**
-2. Use the iframe URL in Canva apps
-3. Use webhook endpoints for real-time sync
-4. Use API endpoints to fetch WordPress content
+- WordPress 5.0 or higher
+- PHP 7.4 or higher
+- Canva Developer Account
+- Cloudflare Account (optional but recommended)
 
-### Available Endpoints
+### Plugin Installation
 
-- **Direct Access**: `/?canva_access=1&token=NONCE`
-- **Webhook**: `/wp-admin/admin-ajax.php?action=canva_webhook`
-- **Content API**: `/wp-admin/admin-ajax.php?action=get_wp_content`
+1. Upload the `canva-integration` folder to `/wp-content/plugins/`
+2. Activate the plugin through the WordPress admin
+3. Configure your Canva API key in Settings → Canva Settings
 
-## Project Structure
+### Cloudflare Worker Setup
 
-```
-├── wp-content/
-│   ├── plugins/
-│   │   ├── canva-integration/          # Main Canva plugin
-│   │   └── cloudflare-replit-integration/  # Auth & security plugin
-│   ├── mu-plugins/
-│   │   └── cloudflare-config.php       # Cloudflare configuration
-│   └── themes/                         # WordPress themes
-├── cloudflare-worker.js                # Cloudflare Worker script
-└── docs/                              # Documentation files
-```
+1. Copy the `cloudflare-worker.js` script to your Cloudflare Workers
+2. Configure the worker routes to handle `/canva-api/*` requests
+3. Set up environment variables for enhanced security
 
 ## Configuration
 
-### Environment Variables
-Set these in your Replit environment:
-- `REPLIT_USER_ID`: Current user ID
-- `REPLIT_USER_NAME`: Current user display name
-- Database credentials in `wp-config.php`
+### Canva API Setup
 
-### Cloudflare Setup
-1. Deploy the `cloudflare-worker.js` to your Cloudflare Workers
-2. Configure your domain DNS settings
-3. Enable appropriate security policies
+1. **Get API Key**
+   - Visit [Canva Developer Portal](https://developers.canva.com/)
+   - Create a new application
+   - Note down your API key
 
-### Canva App Configuration
-1. Register your WordPress site as a Canva app
-2. Use the provided iframe and webhook URLs
-3. Configure OAuth if needed for advanced features
+2. **WordPress Configuration**
+   - Navigate to Settings → Canva Settings
+   - Enter your Canva API key
+   - Optionally add your Team ID for team-specific designs
 
-## API Reference
+### Cloudflare Configuration
 
-### Content API
-Fetch WordPress content for use in Canva:
+The plugin includes Cloudflare Worker integration for:
+- API request proxying
+- Enhanced security headers
+- Rate limiting
+- Static asset optimization
 
-```javascript
-// Get recent posts
-GET /wp-admin/admin-ajax.php?action=get_wp_content&type=posts&limit=10
+### DNS Configuration
 
-// Get media files
-GET /wp-admin/admin-ajax.php?action=get_wp_content&type=media&limit=20
+Based on your `oneseco.com` domain, ensure proper DNS configuration:
+- Main domain: `oneseco.com`
+- Cloudflare nameservers: `algin.ns.cloudflare.com`, `celine.ns.cloudflare.com`
+- Proxy status: Enabled for optimal performance
 
-// Search content
-GET /wp-admin/admin-ajax.php?action=get_wp_content&type=posts&search=example
+## Usage
+
+### Shortcode Usage
+
+Basic shortcode:
+```
+[canva_editor]
 ```
 
-### Webhook Events
-Send design data from Canva to WordPress:
+With parameters:
+```
+[canva_editor width="100%" height="600px" design_type="presentation"]
+```
 
-```javascript
-POST /wp-admin/admin-ajax.php?action=canva_webhook
-{
-  "event_type": "design_created",
-  "user_id": "user123",
-  "design_data": {...}
-}
+### Full Studio Mode
+
+Visit `yoursite.com/canva-editor/` for the complete design studio experience with:
+- Full-screen editor
+- Design type selection
+- Recent designs sidebar
+- User management
+
+### API Integration
+
+The plugin provides AJAX endpoints for:
+- Creating new designs
+- Loading user designs
+- Managing design templates
+
+## File Structure
+
+```
+wp-content/plugins/canva-integration/
+├── canva-integration.php      # Main plugin file
+├── assets/
+│   ├── canva-app.js          # Frontend JavaScript
+│   └── canva-style.css       # Plugin styles
+└── readme.txt               # WordPress plugin readme
+
+wp-content/mu-plugins/
+└── cloudflare-config.php     # Cloudflare configuration
+
+cloudflare-worker.js          # Cloudflare Worker script
+```
+
+## Security Features
+
+- **Rate Limiting** - Protects against API abuse
+- **CORS Headers** - Proper cross-origin request handling
+- **Security Headers** - X-Frame-Options, CSP, and more
+- **Input Sanitization** - All user inputs are properly sanitized
+- **Nonce Verification** - CSRF protection for all AJAX requests
+
+## Troubleshooting
+
+### Common Issues
+
+1. **API Key Not Working**
+   - Verify API key is correct in Canva Developer Portal
+   - Check API key permissions and rate limits
+   - Ensure proper WordPress configuration
+
+2. **Editor Not Loading**
+   - Check browser console for JavaScript errors
+   - Verify Cloudflare Worker is properly configured
+   - Ensure CORS headers are set correctly
+
+3. **Designs Not Saving**
+   - Verify Canva API permissions
+   - Check user authentication status
+   - Review error logs for API failures
+
+### Debug Mode
+
+Enable WordPress debug mode to see detailed error messages:
+```php
+define('WP_DEBUG', true);
+define('WP_DEBUG_LOG', true);
 ```
 
 ## Development
 
-### Adding New Features
-1. Extend the `CanvaIntegration` class in `wp-content/plugins/canva-integration/canva-integration.php`
-2. Add new JavaScript functionality in `canva-app.js`
-3. Update the bridge script in `canva-access-bridge.js`
+### Local Development
 
-### Database Schema
-The plugin creates a `wp_canva_designs` table to store design data with the following structure:
-- `id`: Auto-increment primary key
-- `design_id`: Unique design identifier
-- `user_id`: WordPress user ID
-- `title`: Design title
-- `template`: Design template type
-- `design_data`: JSON design data
-- `created_at` / `updated_at`: Timestamps
+1. Set up WordPress locally or on Replit
+2. Install the plugin in development mode
+3. Configure environment variables for API keys
+4. Use browser developer tools for debugging
 
-## Security
+### Contributing
 
-- All AJAX requests use WordPress nonces
-- Cloudflare Worker provides additional security layers
-- Rate limiting on admin pages
-- Proper iframe security for Canva integration
-- Replit authentication integration
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
 
 ## Support
 
-For issues and feature requests:
-1. Check the documentation in the `/docs` folder
-2. Review the plugin code for implementation details
-3. Test API endpoints using the provided examples
+For support and questions:
+- Check the troubleshooting section
+- Review Canva API documentation
+- Contact plugin developer
 
 ## License
 
-This project follows WordPress GPL licensing.
+This plugin is licensed under GPL v2 or later.
+
+## Changelog
+
+### Version 1.0
+- Initial release
+- Full Canva editor integration
+- WordPress admin interface
+- Cloudflare optimization
+- Replit authentication support
+- Responsive design implementation

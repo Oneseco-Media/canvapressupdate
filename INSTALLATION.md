@@ -1,239 +1,311 @@
 
 # Installation Guide
 
-## Prerequisites
+This guide provides step-by-step instructions for installing and configuring the Canva Integration plugin for WordPress.
 
-- Replit account and workspace
-- Domain configured with Cloudflare (optional but recommended)
-- Basic understanding of WordPress administration
+## System Requirements
 
-## Step 1: Initial WordPress Setup
+### Minimum Requirements
+- WordPress 5.0 or higher
+- PHP 7.4 or higher
+- MySQL 5.6 or higher
+- SSL certificate (recommended)
 
-### Database Configuration
-1. Access your Repl and navigate to the WordPress setup:
+### Recommended Requirements
+- WordPress 6.0 or higher
+- PHP 8.0 or higher
+- MySQL 8.0 or higher
+- Cloudflare account for optimization
+- Replit hosting environment
+
+## Pre-Installation Setup
+
+### 1. Canva Developer Account
+
+1. **Create Developer Account**
+   - Visit [https://developers.canva.com/](https://developers.canva.com/)
+   - Sign up or log in with your Canva account
+   - Complete the developer verification process
+
+2. **Create New App**
+   - Navigate to "My Apps" in the developer dashboard
+   - Click "Create App"
+   - Fill in your app details:
+     - App name: Your WordPress site name
+     - Description: Brief description of your integration
+     - App type: Server-side integration
+   - Note down your API key and App ID
+
+3. **Configure App Settings**
+   - Set redirect URLs (if needed)
+   - Configure scopes and permissions
+   - Enable required API endpoints
+
+### 2. Cloudflare Setup (Optional but Recommended)
+
+1. **Domain Configuration**
+   - Add your domain to Cloudflare
+   - Update nameservers to Cloudflare's
+   - Configure DNS records as needed
+
+2. **Worker Setup**
+   - Navigate to Workers & Pages in Cloudflare dashboard
+   - Create a new Worker
+   - Copy the provided `cloudflare-worker.js` code
+   - Configure routing for your domain
+
+## Plugin Installation
+
+### Method 1: Manual Installation
+
+1. **Download Plugin Files**
+   - Download or clone the plugin files
+   - Ensure all files are present in the plugin directory
+
+2. **Upload to WordPress**
+   ```bash
+   # Via FTP or file manager
+   wp-content/plugins/canva-integration/
    ```
-   https://your-repl-url/wp-admin/setup-config.php
+
+3. **Set File Permissions**
+   ```bash
+   # Set proper permissions
+   chmod 755 wp-content/plugins/canva-integration/
+   chmod 644 wp-content/plugins/canva-integration/*.php
+   chmod 644 wp-content/plugins/canva-integration/assets/*
    ```
 
-2. Enter your database credentials:
-   - **Database Name**: Your database name
-   - **Username**: Database username
-   - **Password**: Database password
-   - **Database Host**: Database server host
-   - **Table Prefix**: `wp_` (default)
+### Method 2: WordPress Admin Upload
 
-3. Complete the WordPress installation by creating an admin user
+1. **Prepare Plugin Archive**
+   - Create a ZIP file of the `canva-integration` folder
+   - Include all files and subdirectories
 
-### Environment Variables
-Set up the following environment variables in your Replit project:
+2. **Upload via WordPress Admin**
+   - Go to Plugins → Add New
+   - Click "Upload Plugin"
+   - Select your ZIP file
+   - Click "Install Now"
 
-```bash
-# Replit Authentication
-REPLIT_USER_ID=your_user_id
-REPLIT_USER_NAME=your_display_name
+## Plugin Activation
 
-# WordPress Configuration (in wp-config.php)
-DB_NAME=your_database_name
-DB_USER=your_database_user
-DB_PASSWORD=your_database_password
-DB_HOST=your_database_host
-```
+1. **Activate Plugin**
+   - Go to Plugins → Installed Plugins
+   - Find "Canva Integration"
+   - Click "Activate"
 
-## Step 2: Plugin Installation
+2. **Verify Activation**
+   - Check for any error messages
+   - Ensure plugin appears in active plugins list
+   - Look for new "Canva Settings" menu item
 
-The required plugins are already included in this project:
+## Initial Configuration
 
-### Canva Integration Plugin
-Location: `wp-content/plugins/canva-integration/`
+### 1. Basic Settings
 
-**Features:**
-- Design editor interface
-- WordPress-Canva bridge
-- Design storage and management
-- API endpoints for content access
+1. **Access Settings**
+   - Navigate to Settings → Canva Settings in WordPress admin
+   - You should see the configuration page
 
-### Cloudflare-Replit Integration Plugin
-Location: `wp-content/plugins/cloudflare-replit-integration/`
+2. **Configure API Key**
+   ```
+   Canva API Key: [Your API key from Canva Developer Portal]
+   Team ID: [Optional - your Canva team ID]
+   ```
 
-**Features:**
-- Replit authentication
-- Cloudflare security integration
-- Enhanced user management
+3. **Save Settings**
+   - Click "Save Changes"
+   - Verify success message appears
 
-### Must-Use Plugin
-Location: `wp-content/mu-plugins/cloudflare-config.php`
+### 2. Test Basic Functionality
 
-**Features:**
-- Automatic Cloudflare configuration
-- Security headers
-- Performance optimizations
+1. **Test Shortcode**
+   - Create a new page or post
+   - Add the shortcode: `[canva_editor]`
+   - Preview the page
+   - Verify the editor interface loads
 
-## Step 3: Plugin Activation
+2. **Test Full Studio**
+   - Visit `yoursite.com/canva-editor/`
+   - Verify the full studio interface loads
+   - Test creating a new design
 
-1. Access WordPress Admin: `https://your-repl-url/wp-admin/`
-2. Navigate to **Plugins > Installed Plugins**
-3. Activate the following plugins:
-   - **Canva Integration**
-   - **Cloudflare Replit Integration**
+## Advanced Configuration
 
-Note: Must-use plugins are automatically activated.
+### 1. Cloudflare Worker Deployment
 
-## Step 4: Database Setup
+1. **Worker Script Setup**
+   ```javascript
+   // Copy the entire cloudflare-worker.js content
+   // Paste into Cloudflare Workers editor
+   ```
 
-The Canva Integration plugin automatically creates required database tables upon activation:
+2. **Route Configuration**
+   ```
+   Route: yoursite.com/canva-api/*
+   Zone: yoursite.com
+   ```
 
-```sql
--- Table: wp_canva_designs
-CREATE TABLE wp_canva_designs (
-    id int(11) NOT NULL AUTO_INCREMENT,
-    design_id varchar(36) NOT NULL,
-    user_id varchar(100) NOT NULL,
-    title varchar(255) NOT NULL,
-    template varchar(50) DEFAULT 'blank',
-    design_data longtext NOT NULL,
-    created_at datetime DEFAULT CURRENT_TIMESTAMP,
-    updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    UNIQUE KEY design_id (design_id),
-    KEY user_id (user_id)
-);
-```
+3. **Environment Variables**
+   ```
+   CANVA_API_KEY: Your Canva API key
+   ALLOWED_ORIGINS: yoursite.com
+   ```
 
-## Step 5: Cloudflare Worker Setup (Optional)
+### 2. WordPress Must-Use Plugin
 
-If you have a custom domain with Cloudflare:
+1. **Install MU Plugin**
+   - Copy `cloudflare-config.php` to `wp-content/mu-plugins/`
+   - This ensures Cloudflare integration is always active
 
-1. Copy the contents of `cloudflare-worker.js`
-2. Create a new Cloudflare Worker in your Cloudflare dashboard
-3. Paste the worker code and deploy
-4. Configure the worker route to match your domain
+2. **Configure Settings**
+   ```php
+   // Update configuration in cloudflare-config.php
+   define('CLOUDFLARE_ZONE_ID', 'your-zone-id');
+   define('CLOUDFLARE_API_TOKEN', 'your-api-token');
+   ```
 
-**Worker Benefits:**
-- Enhanced security headers
-- Rate limiting for admin areas
-- Static asset caching
-- Iframe security for Canva integration
+### 3. Security Configuration
 
-## Step 6: Canva Integration Configuration
+1. **Set File Permissions**
+   ```bash
+   # Plugin files
+   find wp-content/plugins/canva-integration/ -type f -exec chmod 644 {} \;
+   find wp-content/plugins/canva-integration/ -type d -exec chmod 755 {} \;
+   
+   # Configuration files
+   chmod 600 wp-config.php
+   ```
 
-### Access Integration Settings
-1. In WordPress admin, go to **Canva Designer**
-2. Navigate to **Access from Canva** submenu
-3. Copy the provided URLs for Canva app configuration
+2. **Configure WordPress Security**
+   ```php
+   // Add to wp-config.php
+   define('DISALLOW_FILE_EDIT', true);
+   define('WP_DEBUG', false); // Set to true for development
+   ```
 
-### Integration URLs
-- **Direct WordPress Access**: For iframe embedding
-- **Webhook Endpoint**: For real-time design sync
-- **Content API Endpoint**: For fetching WordPress content
+## Verification Steps
 
-### Canva App Setup
-1. Register your application in Canva Developer Portal
-2. Configure the iframe URL using the "Direct WordPress Access" URL
-3. Set up webhooks using the "Webhook Endpoint" URL
-4. Use the "Content API Endpoint" for content fetching
+### 1. Plugin Functionality
 
-## Step 7: Testing the Installation
+1. **Check Admin Interface**
+   - Settings page loads without errors
+   - API key can be saved successfully
+   - No PHP errors in debug log
 
-### Test WordPress Admin
-1. Access `https://your-repl-url/wp-admin/`
-2. Verify all plugins are active
-3. Check for any error messages
+2. **Test Frontend**
+   - Shortcode renders properly
+   - Full studio page loads
+   - JavaScript files load without errors
 
-### Test Canva Integration
-1. Go to **Canva Designer** in admin menu
-2. Try creating a new design
-3. Test the editor functionality
-4. Verify design saving works
+3. **Test API Integration**
+   - Create a test design
+   - Verify API calls work
+   - Check browser network tab for errors
 
-### Test API Endpoints
-```javascript
-// Test content API
-fetch('/wp-admin/admin-ajax.php?action=get_wp_content&type=posts&limit=5')
-  .then(response => response.json())
-  .then(data => console.log(data));
+### 2. Cloudflare Integration
 
-// Test authentication
-fetch('/wp-admin/admin-ajax.php?action=canva_auth', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/x-www-form-urlencoded',
-  },
-  body: 'nonce=YOUR_NONCE'
-})
-.then(response => response.json())
-.then(data => console.log(data));
-```
+1. **Worker Functionality**
+   - API proxy requests work
+   - Security headers are applied
+   - Rate limiting functions properly
 
-## Step 8: Security Configuration
+2. **Performance**
+   - Static assets are cached
+   - Page load times are optimized
+   - CDN distribution works
 
-### WordPress Security
-1. Update default admin username if using 'admin'
-2. Set strong passwords for all users
-3. Configure user roles appropriately
-4. Enable two-factor authentication if available
-
-### Cloudflare Security (if using custom domain)
-1. Enable SSL/TLS encryption
-2. Configure firewall rules
-3. Set up rate limiting
-4. Enable bot management
-
-## Troubleshooting
+## Troubleshooting Installation
 
 ### Common Issues
 
-**Database Connection Errors:**
-- Verify database credentials in `wp-config.php`
-- Check database server connectivity
-- Ensure database exists and user has proper permissions
+1. **Plugin Won't Activate**
+   ```
+   Possible Causes:
+   - PHP version incompatibility
+   - Missing WordPress functions
+   - File permission issues
+   
+   Solutions:
+   - Check PHP version (7.4+ required)
+   - Verify WordPress version (5.0+ required)
+   - Fix file permissions
+   ```
 
-**Plugin Activation Errors:**
-- Check file permissions (files should be 644, directories 755)
-- Verify PHP version compatibility
-- Check for conflicting plugins
+2. **API Key Not Working**
+   ```
+   Possible Causes:
+   - Incorrect API key
+   - API key permissions
+   - Cloudflare blocking requests
+   
+   Solutions:
+   - Verify API key in Canva dashboard
+   - Check API permissions and scopes
+   - Whitelist Cloudflare IPs
+   ```
 
-**Canva Integration Issues:**
-- Verify iframe security headers are configured
-- Check that AJAX endpoints are accessible
-- Ensure nonces are properly generated
-- Verify user authentication is working
+3. **Editor Not Loading**
+   ```
+   Possible Causes:
+   - JavaScript errors
+   - CORS issues
+   - Missing dependencies
+   
+   Solutions:
+   - Check browser console
+   - Configure CORS headers
+   - Verify all files are uploaded
+   ```
 
-**API Endpoint Issues:**
-- Check WordPress rewrite rules
-- Verify .htaccess configuration
-- Test with different HTTP methods
-- Check server logs for errors
+### Debug Mode
 
-### Logging and Debugging
+Enable debug mode for troubleshooting:
 
-Enable WordPress debugging by adding to `wp-config.php`:
 ```php
+// Add to wp-config.php
 define('WP_DEBUG', true);
 define('WP_DEBUG_LOG', true);
 define('WP_DEBUG_DISPLAY', false);
 ```
 
-Logs will be stored in `wp-content/debug.log`
+Check logs in `/wp-content/debug.log`
 
-## Post-Installation Steps
+## Post-Installation
 
-1. **Create Content**: Add some sample posts and media files for testing
-2. **Configure Themes**: Set up your preferred WordPress theme
-3. **User Management**: Create additional user accounts as needed
-4. **Backup Setup**: Configure regular backups of your database and files
-5. **Performance**: Test loading speeds and optimize as needed
+### 1. Create First Design
 
-## Next Steps
+1. **Test Basic Functionality**
+   - Go to a page with the Canva editor
+   - Create a simple design
+   - Save and verify it appears in your designs
 
-- Review the [API Documentation](API_DOCUMENTATION.md) for detailed endpoint usage
-- Check [Configuration Guide](CONFIGURATION.md) for advanced settings
-- Explore the Canva integration features in WordPress admin
-- Set up your Canva application using the provided URLs
+2. **Test Advanced Features**
+   - Try different design types
+   - Test upload functionality
+   - Verify responsive design
+
+### 2. User Training
+
+1. **Create Documentation**
+   - Document workflow for your users
+   - Create video tutorials if needed
+   - Set up user access controls
+
+2. **Test User Experience**
+   - Have users test the interface
+   - Gather feedback for improvements
+   - Document any user-specific issues
 
 ## Support
 
 If you encounter issues during installation:
-1. Check the troubleshooting section above
-2. Review WordPress and plugin error logs
-3. Verify all configuration files are correct
-4. Test individual components separately
+
+1. Check the troubleshooting section
+2. Review WordPress and PHP error logs
+3. Verify all requirements are met
+4. Test with minimal plugin configuration
+5. Contact support with specific error messages
+
+Remember to always test installations on a staging environment before deploying to production.

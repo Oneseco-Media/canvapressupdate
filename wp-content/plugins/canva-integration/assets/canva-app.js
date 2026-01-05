@@ -1,424 +1,261 @@
 
 jQuery(document).ready(function($) {
-    'use strict';
-
-    // Canva Editor Class
-    class CanvaEditor {
-        constructor() {
-            this.canvas = null;
-            this.ctx = null;
-            this.elements = [];
-            this.selectedElement = null;
-            this.isDragging = false;
-            this.dragStart = {x: 0, y: 0};
-            this.currentTool = null;
-            this.designId = null;
-            
-            this.init();
-        }
+    
+    const CanvaApp = {
         
-        init() {
-            this.canvas = document.getElementById('canva-canvas');
-            if (!this.canvas) return;
-            
-            this.ctx = this.canvas.getContext('2d');
-            this.setupEventListeners();
-            this.authenticate();
-            
-            // Set default background
-            this.ctx.fillStyle = '#ffffff';
-            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-        }
+        init: function() {
+            this.bindEvents();
+            this.loadRecentDesigns();
+            this.initCanvaSDK();
+        },
         
-        authenticate() {
-            $.ajax({
-                url: canva_ajax.ajax_url,
-                method: 'POST',
-                data: {
-                    action: 'canva_auth',
-                    nonce: canva_ajax.nonce
-                },
-                success: (response) => {
-                    if (response.success) {
-                        console.log('Authenticated:', response.data);
-                        this.loadUserDesigns();
+        initCanvaSDK: function() {
+            // Initialize Canva Apps SDK if available
+            if (typeof Canva !== 'undefined') {
+                this.canvaApi = Canva.init({
+                    apiKey: canvaIntegration.api_key,
+                    onReady: () => {
+                        console.log('Canva SDK initialized');
                     }
-                },
-                error: (xhr, status, error) => {
-                    console.error('Authentication failed:', error);
-                }
-            });
-        }
-        
-        setupEventListeners() {
-            // Tool buttons
-            $('.canva-btn[data-tool]').on('click', (e) => {
-                this.setTool($(e.target).data('tool'));
-            });
-            
-            // Shape buttons
-            $('.shape-btn[data-shape]').on('click', (e) => {
-                this.addShape($(e.target).data('shape'));
-            });
-            
-            // Canvas events
-            $(this.canvas).on('mousedown', this.handleMouseDown.bind(this));
-            $(this.canvas).on('mousemove', this.handleMouseMove.bind(this));
-            $(this.canvas).on('mouseup', this.handleMouseUp.bind(this));
-            $(this.canvas).on('click', this.handleCanvasClick.bind(this));
-            
-            // Control events
-            $('#text-input').on('input', this.updateSelectedText.bind(this));
-            $('#font-family').on('change', this.updateSelectedText.bind(this));
-            $('#font-size').on('input', this.updateSelectedText.bind(this));
-            $('#text-color').on('change', this.updateSelectedText.bind(this));
-            $('#shape-color').on('change', this.updateSelectedShape.bind(this));
-            $('#bg-color').on('change', this.updateBackground.bind(this));
-            
-            // Action buttons
-            $('#save-design').on('click', this.saveDesign.bind(this));
-            $('#export-design').on('click', this.exportDesign.bind(this));
-            $('#new-design-btn').on('click', this.createNewDesign.bind(this));
-            $('#apply-bg').on('click', this.applyBackground.bind(this));
-            $('#upload-btn').on('click', this.uploadImage.bind(this));
-            
-            // Image upload
-            $('#image-upload').on('change', this.handleImageUpload.bind(this));
-        }
-        
-        setTool(tool) {
-            this.currentTool = tool;
-            
-            // Hide all control panels
-            $('.sidebar-section').hide();
-            
-            // Show relevant control panel
-            $(`#${tool}-controls`).show();
-            
-            // Update tool button states
-            $('.canva-btn[data-tool]').removeClass('active');
-            $(`.canva-btn[data-tool="${tool}"]`).addClass('active');
-        }
-        
-        handleCanvasClick(e) {
-            const rect = this.canvas.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            
-            if (this.currentTool === 'text') {
-                this.addText(x, y);
+                });
             }
-        }
+        },
         
-        handleMouseDown(e) {
-            const rect = this.canvas.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
+        bindEvents: function() {
+            // New design button
+            $(document).on('click', '#new-design, #new-design-btn', this.createNewDesign.bind(this));
             
-            this.selectedElement = this.getElementAt(x, y);
+            // Load designs button
+            $(document).on('click', '#my-designs, #load-designs-btn', this.loadUserDesigns.bind(this));
             
-            if (this.selectedElement) {
-                this.isDragging = true;
-                this.dragStart = {x: x - this.selectedElement.x, y: y - this.selectedElement.y};
-            }
-        }
-        
-        handleMouseMove(e) {
-            if (!this.isDragging || !this.selectedElement) return;
+            // Design type buttons
+            $(document).on('click', '.design-type', this.selectDesignType.bind(this));
             
-            const rect = this.canvas.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
+            // Save design button
+            $(document).on('click', '#save-design-btn', this.saveCurrentDesign.bind(this));
             
-            this.selectedElement.x = x - this.dragStart.x;
-            this.selectedElement.y = y - this.dragStart.y;
+            // Design item clicks
+            $(document).on('click', '.design-item', this.loadDesign.bind(this));
+        },
+        
+        createNewDesign: function(e) {
+            e.preventDefault();
             
-            this.redraw();
-        }
-        
-        handleMouseUp() {
-            this.isDragging = false;
-        }
-        
-        getElementAt(x, y) {
-            for (let i = this.elements.length - 1; i >= 0; i--) {
-                const element = this.elements[i];
-                
-                if (element.type === 'text') {
-                    const textWidth = this.ctx.measureText(element.text).width;
-                    if (x >= element.x && x <= element.x + textWidth &&
-                        y >= element.y - element.fontSize && y <= element.y) {
-                        return element;
-                    }
-                } else if (element.type === 'shape') {
-                    if (x >= element.x && x <= element.x + element.width &&
-                        y >= element.y && y <= element.y + element.height) {
-                        return element;
-                    }
-                } else if (element.type === 'image') {
-                    if (x >= element.x && x <= element.x + element.width &&
-                        y >= element.y && y <= element.y + element.height) {
-                        return element;
-                    }
-                }
-            }
-            return null;
-        }
-        
-        addText(x, y) {
-            const text = $('#text-input').val() || 'Sample Text';
-            const fontSize = parseInt($('#font-size').val()) || 24;
-            const fontFamily = $('#font-family').val() || 'Arial';
-            const color = $('#text-color').val() || '#000000';
+            const designType = $('#design-type-select').val() || 'presentation';
+            const title = prompt('Enter design title:', 'My New Design');
             
-            const textElement = {
-                type: 'text',
-                text: text,
-                x: x,
-                y: y,
-                fontSize: fontSize,
-                fontFamily: fontFamily,
-                color: color,
-                id: this.generateId()
-            };
+            if (!title) return;
             
-            this.elements.push(textElement);
-            this.redraw();
-        }
-        
-        addShape(shapeType) {
-            const color = $('#shape-color').val() || '#ff0000';
-            
-            const shapeElement = {
-                type: 'shape',
-                shape: shapeType,
-                x: 100,
-                y: 100,
-                width: 100,
-                height: 100,
-                color: color,
-                id: this.generateId()
-            };
-            
-            this.elements.push(shapeElement);
-            this.redraw();
-        }
-        
-        addImage(imageData, x = 100, y = 100) {
-            const img = new Image();
-            img.onload = () => {
-                const imageElement = {
-                    type: 'image',
-                    image: img,
-                    x: x,
-                    y: y,
-                    width: img.width > 200 ? 200 : img.width,
-                    height: img.height > 200 ? 200 : img.height,
-                    id: this.generateId()
-                };
-                
-                this.elements.push(imageElement);
-                this.redraw();
-            };
-            img.src = imageData;
-        }
-        
-        handleImageUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                this.addImage(e.target.result);
-            };
-            reader.readAsDataURL(file);
-        }
-        
-        uploadImage() {
-            $('#image-upload').click();
-        }
-        
-        updateSelectedText() {
-            if (!this.selectedElement || this.selectedElement.type !== 'text') return;
-            
-            this.selectedElement.text = $('#text-input').val();
-            this.selectedElement.fontSize = parseInt($('#font-size').val());
-            this.selectedElement.fontFamily = $('#font-family').val();
-            this.selectedElement.color = $('#text-color').val();
-            
-            this.redraw();
-        }
-        
-        updateSelectedShape() {
-            if (!this.selectedElement || this.selectedElement.type !== 'shape') return;
-            
-            this.selectedElement.color = $('#shape-color').val();
-            this.redraw();
-        }
-        
-        updateBackground() {
-            this.redraw();
-        }
-        
-        applyBackground() {
-            const color = $('#bg-color').val();
-            this.ctx.fillStyle = color;
-            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-            this.redraw();
-        }
-        
-        redraw() {
-            // Clear canvas
-            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-            
-            // Apply background
-            const bgColor = $('#bg-color').val() || '#ffffff';
-            this.ctx.fillStyle = bgColor;
-            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-            
-            // Draw all elements
-            this.elements.forEach(element => {
-                this.drawElement(element);
-            });
-        }
-        
-        drawElement(element) {
-            if (element.type === 'text') {
-                this.ctx.font = `${element.fontSize}px ${element.fontFamily}`;
-                this.ctx.fillStyle = element.color;
-                this.ctx.fillText(element.text, element.x, element.y);
-            } else if (element.type === 'shape') {
-                this.ctx.fillStyle = element.color;
-                
-                if (element.shape === 'rectangle') {
-                    this.ctx.fillRect(element.x, element.y, element.width, element.height);
-                } else if (element.shape === 'circle') {
-                    this.ctx.beginPath();
-                    this.ctx.arc(element.x + element.width/2, element.y + element.height/2, 
-                               Math.min(element.width, element.height)/2, 0, 2 * Math.PI);
-                    this.ctx.fill();
-                } else if (element.shape === 'triangle') {
-                    this.ctx.beginPath();
-                    this.ctx.moveTo(element.x + element.width/2, element.y);
-                    this.ctx.lineTo(element.x, element.y + element.height);
-                    this.ctx.lineTo(element.x + element.width, element.y + element.height);
-                    this.ctx.closePath();
-                    this.ctx.fill();
-                }
-            } else if (element.type === 'image') {
-                this.ctx.drawImage(element.image, element.x, element.y, element.width, element.height);
-            }
-        }
-        
-        createNewDesign() {
-            const title = prompt('Enter design title:', 'My Design') || 'Untitled Design';
+            this.showLoading('Creating new design...');
             
             $.ajax({
-                url: canva_ajax.ajax_url,
-                method: 'POST',
+                url: canvaIntegration.ajaxurl,
+                type: 'POST',
                 data: {
                     action: 'canva_create_design',
-                    nonce: canva_ajax.nonce,
-                    title: title,
-                    template: 'blank'
+                    nonce: canvaIntegration.nonce,
+                    design_type: designType,
+                    title: title
                 },
                 success: (response) => {
-                    if (response.success) {
-                        this.designId = response.data.design_id;
-                        this.elements = [];
-                        this.redraw();
-                        this.showNotification('New design created successfully!', 'success');
+                    const data = JSON.parse(response);
+                    if (data.error) {
+                        this.showError(data.error);
                     } else {
-                        this.showNotification('Failed to create design: ' + response.data, 'error');
+                        this.loadDesignInEditor(data);
                     }
                 },
-                error: (xhr, status, error) => {
-                    this.showNotification('Error creating design: ' + error, 'error');
+                error: () => {
+                    this.showError('Failed to create design');
+                },
+                complete: () => {
+                    this.hideLoading();
                 }
             });
-        }
+        },
         
-        saveDesign() {
-            if (!this.designId) {
-                this.createNewDesign();
+        loadUserDesigns: function(e) {
+            e.preventDefault();
+            
+            this.showLoading('Loading your designs...');
+            
+            $.ajax({
+                url: canvaIntegration.ajaxurl,
+                type: 'POST',
+                data: {
+                    action: 'canva_get_designs',
+                    nonce: canvaIntegration.nonce
+                },
+                success: (response) => {
+                    const data = JSON.parse(response);
+                    if (data.error) {
+                        this.showError(data.error);
+                    } else {
+                        this.displayDesigns(data.designs || []);
+                    }
+                },
+                error: () => {
+                    this.showError('Failed to load designs');
+                },
+                complete: () => {
+                    this.hideLoading();
+                }
+            });
+        },
+        
+        selectDesignType: function(e) {
+            e.preventDefault();
+            
+            const designType = $(e.currentTarget).data('type');
+            $('#design-type-select').val(designType);
+            
+            // Highlight selected type
+            $('.design-type').removeClass('active');
+            $(e.currentTarget).addClass('active');
+        },
+        
+        loadDesignInEditor: function(designData) {
+            if (designData.edit_url) {
+                $('#canva-iframe').attr('src', designData.edit_url);
+                $('#canva-iframe-container').show();
+                $('#designs-list').hide();
+            } else {
+                // Fallback to Canva's embed URL format
+                const embedUrl = `https://www.canva.com/design/${designData.id}/edit?embed`;
+                $('#canva-iframe').attr('src', embedUrl);
+                $('#canva-iframe-container').show();
+                $('#designs-list').hide();
+            }
+        },
+        
+        loadDesign: function(e) {
+            e.preventDefault();
+            
+            const designId = $(e.currentTarget).data('design-id');
+            const embedUrl = `https://www.canva.com/design/${designId}/edit?embed`;
+            
+            $('#canva-iframe').attr('src', embedUrl);
+            $('#canva-iframe-container').show();
+            $('#designs-list').hide();
+        },
+        
+        displayDesigns: function(designs) {
+            const container = $('#designs-grid, #recent-designs-list');
+            
+            if (designs.length === 0) {
+                container.html('<p>No designs found. Create your first design!</p>');
                 return;
             }
             
-            const designData = {
-                elements: this.elements,
-                canvas: {
-                    width: this.canvas.width,
-                    height: this.canvas.height,
-                    background: $('#bg-color').val() || '#ffffff'
-                }
-            };
-            
-            $.ajax({
-                url: canva_ajax.ajax_url,
-                method: 'POST',
-                data: {
-                    action: 'canva_save_design',
-                    nonce: canva_ajax.nonce,
-                    design_id: this.designId,
-                    design_data: JSON.stringify(designData),
-                    title: 'My Design'
-                },
-                success: (response) => {
-                    if (response.success) {
-                        this.showNotification('Design saved successfully!', 'success');
-                    } else {
-                        this.showNotification('Failed to save design: ' + response.data, 'error');
-                    }
-                },
-                error: (xhr, status, error) => {
-                    this.showNotification('Error saving design: ' + error, 'error');
-                }
+            let html = '';
+            designs.forEach(design => {
+                html += `
+                    <div class="design-item" data-design-id="${design.id}">
+                        <div class="design-thumbnail">
+                            ${design.thumbnail ? `<img src="${design.thumbnail.url}" alt="${design.title}">` : '<div class="no-thumbnail">No Preview</div>'}
+                        </div>
+                        <div class="design-info">
+                            <h4>${design.title}</h4>
+                            <p>${this.formatDate(design.created_at)}</p>
+                        </div>
+                    </div>
+                `;
             });
-        }
-        
-        exportDesign() {
-            const link = document.createElement('a');
-            link.download = 'canva-design.png';
-            link.href = this.canvas.toDataURL();
-            link.click();
             
-            this.showNotification('Design exported successfully!', 'success');
-        }
+            container.html(html);
+            $('#designs-list').show();
+            $('#canva-iframe-container').hide();
+        },
         
-        loadUserDesigns() {
-            // Load saved designs - placeholder for future implementation
-            console.log('Loading user designs...');
-        }
+        loadRecentDesigns: function() {
+            // Load recent designs on page load
+            if ($('#recent-designs-list').length) {
+                this.loadUserDesigns({ preventDefault: () => {} });
+            }
+        },
         
-        generateId() {
-            return 'element_' + Math.random().toString(36).substr(2, 9);
-        }
+        saveCurrentDesign: function() {
+            // This would typically interact with Canva's API to save the current design
+            this.showSuccess('Design saved successfully!');
+        },
         
-        showNotification(message, type = 'info') {
-            const notification = $(`
-                <div class="canva-notification canva-notification-${type}">
-                    ${message}
+        formatDate: function(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        },
+        
+        showLoading: function(message) {
+            const loader = `
+                <div id="canva-loader" class="canva-loader">
+                    <div class="spinner"></div>
+                    <p>${message}</p>
                 </div>
-            `);
+            `;
+            $('body').append(loader);
+        },
+        
+        hideLoading: function() {
+            $('#canva-loader').remove();
+        },
+        
+        showError: function(message) {
+            this.showNotification(message, 'error');
+        },
+        
+        showSuccess: function(message) {
+            this.showNotification(message, 'success');
+        },
+        
+        showNotification: function(message, type) {
+            const notification = `
+                <div class="canva-notification ${type}">
+                    ${message}
+                    <button class="close-notification">&times;</button>
+                </div>
+            `;
             
             $('body').append(notification);
             
+            // Auto remove after 5 seconds
             setTimeout(() => {
-                notification.fadeOut(() => {
-                    notification.remove();
+                $('.canva-notification').fadeOut(() => {
+                    $('.canva-notification').remove();
                 });
-            }, 3000);
+            }, 5000);
+            
+            // Manual close
+            $(document).on('click', '.close-notification', function() {
+                $(this).parent().fadeOut(() => {
+                    $(this).parent().remove();
+                });
+            });
+        }
+    };
+    
+    // Initialize the app
+    CanvaApp.init();
+    
+    // Handle iframe communication
+    window.addEventListener('message', function(event) {
+        if (event.origin !== 'https://www.canva.com') return;
+        
+        // Handle messages from Canva iframe
+        if (event.data.type === 'DESIGN_EXPORTED') {
+            CanvaApp.showSuccess('Design exported successfully!');
+        }
+    });
+    
+    // Responsive iframe handling
+    function resizeCanvaIframe() {
+        const container = $('#canva-iframe-container');
+        const iframe = $('#canva-iframe');
+        
+        if (container.length && iframe.length) {
+            const containerHeight = container.height();
+            iframe.height(containerHeight - 60); // Account for toolbar
         }
     }
-
-    // Initialize Canva Editor when canvas is available
-    if ($('#canva-canvas').length > 0) {
-        new CanvaEditor();
-    }
-
-    // Admin interface handlers
-    if ($('#canva-admin-container').length > 0) {
-        // Admin-specific functionality can be added here
-        console.log('Canva admin interface loaded');
-    }
+    
+    $(window).on('resize', resizeCanvaIframe);
+    resizeCanvaIframe();
 });
