@@ -1,4 +1,3 @@
-
 <?php
 /**
  * Cloudflare Configuration for WordPress

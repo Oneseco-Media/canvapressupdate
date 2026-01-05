@@ -84,8 +84,8 @@ define( 'WP_DEBUG_DISPLAY', false );
 define( 'REPLIT_USER_ID', $_SERVER['HTTP_X_REPLIT_USER_ID'] ?? '' );
 define( 'REPLIT_USER_NAME', $_SERVER['HTTP_X_REPLIT_USER_NAME'] ?? '' );
 
-// Enable SSL for Replit environment
-define( 'FORCE_SSL_ADMIN', true );
+// Disable SSL for development (Replit proxy handles SSL)
+define( 'FORCE_SSL_ADMIN', false );
 
 // Allow iframe embedding for Canva integration
 define( 'X_FRAME_OPTIONS', 'SAMEORIGIN' );
