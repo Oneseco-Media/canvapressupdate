@@ -5,3 +5,6 @@ entrypoint = "index.php"
 [[ports]]
 localPort = 8000
 externalPort = 80
+
+[agent]
+expertMode = true
