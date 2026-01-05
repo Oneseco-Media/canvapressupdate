@@ -1,4 +1,3 @@
-
 # Installation Guide
 
 This guide provides step-by-step instructions for installing and configuring the Canva Integration plugin for WordPress.
@@ -8,15 +7,14 @@ This guide provides step-by-step instructions for installing and configuring the
 ### Minimum Requirements
 - WordPress 5.0 or higher
 - PHP 7.4 or higher
-- MySQL 5.6 or higher
-- SSL certificate (recommended)
+- SQLite support (via WordPress SQLite plugin) OR MySQL 5.6+
+- SSL certificate (recommended for production)
 
-### Recommended Requirements
-- WordPress 6.0 or higher
-- PHP 8.0 or higher
-- MySQL 8.0 or higher
-- Cloudflare account for optimization
-- Replit hosting environment
+### Recommended Requirements (Replit)
+- WordPress 5.9 or higher
+- PHP 8.2 (installed)
+- SQLite database (configured)
+- Cloudflare account for optimization (optional)
 
 ## Pre-Installation Setup
 
