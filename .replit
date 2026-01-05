@@ -1,14 +1,3 @@
 run = "php -S 0.0.0.0:8000 -t ."
 
 entrypoint = "index.php"
-modules = ["php-8.2"]
-
-[[ports]]
-localPort = 8000
-externalPort = 80
-
-[agent]
-expertMode = true
-
-[nix]
-channel = "stable-25_05"
